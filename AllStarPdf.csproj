@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>All-Star PDF</AssemblyName>
+    <RootNamespace>AllStarPdf</RootNamespace>
+    <AssemblyTitle>All-Star PDF</AssemblyTitle>
+    <Product>All-Star PDF</Product>
+    <Description>Herramientas para documentos PDF</Description>
+    <Version>0.2.0</Version>
+    <LangVersion>13.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <Platforms>x86;x64</Platforms>
+    <RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
+    <PlatformTarget Condition="'$(PlatformTarget)' == '' and '$(Platform)' != 'AnyCPU'">$(Platform)</PlatformTarget>
+    <PlatformTarget Condition="'$(PlatformTarget)' == '' or '$(PlatformTarget)' == 'AnyCPU'">x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>AllStarPdf.ico</ApplicationIcon>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="PDFsharp-GDI" Version="6.2.4" />
+    <PackageReference Include="bblanchon.PDFium.Win32" Version="160.0.8179" GeneratePathProperty="true" ExcludeAssets="all" />
+    <PackageDownload Include="TesseractOCR" Version="[5.5.4]" />
+    <OcrModel Include="OcrData\eng.traineddata;OcrData\spa.traineddata" />
+  </ItemGroup>
+  <Target Name="CopyPdfium" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Copy SourceFiles="$(Pkgbblanchon_PDFium_Win32)\runtimes\win-$(PlatformTarget)\native\pdfium.dll"
+          DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyOcr" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <OcrNativeDirectory>$(NuGetPackageRoot)tesseractocr\5.5.4\runtimes\win-$(PlatformTarget)\native\</OcrNativeDirectory>
+    </PropertyGroup>
+    <ItemGroup>
+      <OcrNative Include="$(OcrNativeDirectory)tesseract.exe;$(OcrNativeDirectory)tesseract55.dll;$(OcrNativeDirectory)leptonica-1.87.0.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(OcrNative)" DestinationFolder="$(TargetDir)ocr" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(OcrModel)" DestinationFolder="$(TargetDir)ocr\tessdata" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
